@@ -1,5 +1,8 @@
 # Blackjack Discord Bot
 
+![CI](https://github.com/<your-username>/<repo-name>/actions/workflows/ci.yml/badge.svg)
+
+
 A Discord blackjack bot built with C# and .NET, using SQLite for persistence.
 Players opt in, receive daily chips, play solo or at a shared table, and
 compete on a weekly leaderboard. Controls are button-driven, with minimal
