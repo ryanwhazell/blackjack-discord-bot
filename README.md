@@ -1,6 +1,6 @@
 # Blackjack Discord Bot
 
-![CI](https://github.com/<your-username>/<repo-name>/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/ryanwhazell/blackjack-discord-bot/actions/workflows/ci.yml/badge.svg)
 
 
 A Discord blackjack bot built with C# and .NET, using SQLite for persistence.
