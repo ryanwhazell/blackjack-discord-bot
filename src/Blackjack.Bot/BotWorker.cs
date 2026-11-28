@@ -6,6 +6,7 @@ namespace Blackjack.Bot;
 
 public sealed class BotWorker(
     DiscordSocketClient client,
+    InteractionHandler interactionHandler,
     IOptions<DiscordOptions> options,
     ILogger<BotWorker> logger) : BackgroundService
 {
@@ -13,6 +14,8 @@ public sealed class BotWorker(
     {
         client.Log += OnLogAsync;
         client.Ready += OnReadyAsync;
+
+        await interactionHandler.InitializeAsync();
 
         await client.LoginAsync(TokenType.Bot, options.Value.Token);
         await client.StartAsync();
