@@ -6,5 +6,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Discord bot connects and logs in via token from configuration.
 - Initial solution scaffold: Core, Data, Bot, and test projects.
 - Created README.md and CHANGELOG.md files.
