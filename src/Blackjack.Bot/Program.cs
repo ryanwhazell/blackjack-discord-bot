@@ -1,6 +1,7 @@
 using Blackjack.Bot;
 using Discord;
 using Discord.WebSocket;
+using Discord.Interactions;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -14,6 +15,10 @@ builder.Services.AddSingleton(new DiscordSocketClient(new DiscordSocketConfig
 {
     GatewayIntents = GatewayIntents.Guilds
 }));
+
+builder.Services.AddSingleton(sp =>
+    new InteractionService(sp.GetRequiredService<DiscordSocketClient>()));
+builder.Services.AddSingleton<InteractionHandler>();
 
 builder.Services.AddHostedService<BotWorker>();
 
