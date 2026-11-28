@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Blackjack.Core/Blackjack.Core.csproj" />
+    <Project Path="src/Blackjack.Data/Blackjack.Data.csproj" />
+    <Project Path="src/Blackjack.Bot/Blackjack.Bot.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Blackjack.Core.Tests/Blackjack.Core.Tests.csproj" />
+  </Folder>
+</Solution>
