@@ -5,6 +5,17 @@ namespace Blackjack.Core.Tests;
 public class HandTests
 {
     [Fact]
+    public void Cards_ExposesAddedCards()
+    {
+        var hand = new Hand();
+        var card = new Card(Rank.Ace, Suit.Hearts);
+
+        hand.Add(card);
+
+        Assert.Equal([card], hand.Cards);
+    }
+
+    [Fact]
     public void EmptyHand_HasValueOfZero()
     {
         var hand = new Hand();
@@ -99,7 +110,7 @@ public class HandTests
         Assert.Equal(14, hand.Value);
     }
 
-        [Fact]
+    [Fact]
     public void HandOfTwentyOne_IsNotBust()
     {
         var hand = HandOf(Rank.Ten, Rank.Five, Rank.Six);
