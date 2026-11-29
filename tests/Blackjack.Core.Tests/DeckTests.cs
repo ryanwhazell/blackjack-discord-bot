@@ -73,7 +73,7 @@ public class DeckTests
     [Fact]
     public void Shuffle_ChangesTheOrder()
     {
-        var unshuffled = new Deck();
+        var unshuffled = new Deck(new Random(42));
         var shuffled = new Deck(new Random(42));
 
         shuffled.Shuffle();
