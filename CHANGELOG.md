@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Core domain: `Card`, `Rank`, and `Suit` types, plus a `Deck` that supports shuffling (Fisher-Yates) and drawing, with unit tests
 - Interaction handler and `/hello` slash command with a button, as the pattern for future commands.
 - Discord bot connects and logs in via token from configuration.
 - Initial solution scaffold: Core, Data, Bot, and test projects.
