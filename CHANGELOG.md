@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Core domain: `OutcomeEvaluator` and `Outcome` that decide the result of a finished hand against the dealer, with unit tests
 - Core domain: `Dealer` with rules for assessing when a dealer stands, and hits, with unit tests.
 - Core domain: `Hand` with Ace-aware scoring, bust, blackjack, and soft-hand detection, with unit tests
 - Core domain: `Card`, `Rank`, and `Suit` types, plus a `Deck` that supports shuffling (Fisher-Yates) and drawing, with unit tests
