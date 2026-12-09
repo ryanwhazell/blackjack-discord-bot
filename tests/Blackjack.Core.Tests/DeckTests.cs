@@ -82,4 +82,37 @@ public class DeckTests
         var result = Enumerable.Range(0, 52).Select(_ => shuffled.Draw()).ToList();
         Assert.NotEqual(original, result);
     }
+
+    [Fact]
+    public void Stacked_DrawsCardsInTheOrderListed()
+    {
+        var first = new Card(Rank.Ace, Suit.Spades);
+        var second = new Card(Rank.King, Suit.Hearts);
+        var third = new Card(Rank.Two, Suit.Clubs);
+
+        var deck = Deck.Stacked(first, second, third);
+
+        Assert.Equal(first, deck.Draw());
+        Assert.Equal(second, deck.Draw());
+        Assert.Equal(third, deck.Draw());
+    }
+
+    [Fact]
+    public void Stacked_CountMatchesCardsListed()
+    {
+        var deck = Deck.Stacked(
+            new Card(Rank.Ace, Suit.Spades),
+            new Card(Rank.King, Suit.Hearts));
+
+        Assert.Equal(2, deck.Count);
+    }
+
+    [Fact]
+    public void Stacked_DrawingPastTheLastCard_Throws()
+    {
+        var deck = Deck.Stacked(new Card(Rank.Ace, Suit.Spades));
+        deck.Draw();
+
+        Assert.Throws<InvalidOperationException>(() => { deck.Draw(); });
+    }
 }

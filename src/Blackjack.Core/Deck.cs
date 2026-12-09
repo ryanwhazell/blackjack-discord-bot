@@ -41,4 +41,20 @@ public sealed class Deck
         _cards.RemoveAt(_cards.Count - 1);
         return card;
     }
+
+    private Deck(List<Card> cards, Random random)
+    {
+        _cards = cards;
+        _random = random;
+    }
+
+    public static Deck Stacked(params Card[] cards)
+    {
+        // Draw() takes from the end of the list, so reverse a copy:
+        // the first card listed becomes the first card drawn.
+        var ordered = new List<Card>(cards);
+        ordered.Reverse();
+
+        return new Deck(ordered, Random.Shared);
+    }
 }
