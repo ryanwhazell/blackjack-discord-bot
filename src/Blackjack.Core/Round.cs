@@ -3,11 +3,13 @@ namespace Blackjack.Core;
 /// <summary>
 /// One round of blackjack between a single player and the dealer.
 /// Creating a round deals the opening cards and checks for blackjack straight away.
+/// The player then calls <see cref="Hit"/> and <see cref="Stand"/> until <see cref="IsOver"/> is true.
 /// </summary>
 public sealed class Round
 {
     private readonly Deck _deck;
     private readonly OutcomeEvaluator _evaluator = new();
+    private readonly Dealer _dealer = new();
 
     /// <param name="deck">
     /// The deck to deal from. The round does not shuffle it: pass a shuffled deck
@@ -28,6 +30,58 @@ public sealed class Round
     public Outcome? Outcome { get; private set; }
 
     public bool IsOver => Outcome is not null;
+
+    /// <summary>
+    /// The player takes one more card. Going over 21 ends the round at once;
+    /// reaching exactly 21 stands automatically, since no further card can help.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The round is already over.</exception>
+    public void Hit()
+    {
+        EnsureInPlay();
+
+        PlayerHand.Add(_deck.Draw());
+
+        if (PlayerHand.IsBust)
+        {
+            // The dealer does not play out their hand against a bust player: the player has already lost.
+            Outcome = _evaluator.Evaluate(PlayerHand, DealerHand);
+        }
+        else if (PlayerHand.Value == 21)
+        {
+            Stand();
+        }
+    }
+
+    /// <summary>
+    /// The player keeps their hand. The dealer then plays out theirs and the round is settled.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The round is already over.</exception>
+    public void Stand()
+    {
+        EnsureInPlay();
+
+        PlayDealerTurn();
+        Outcome = _evaluator.Evaluate(PlayerHand, DealerHand);
+    }
+
+    private void EnsureInPlay()
+    {
+        // Guards against acting on a finished round, for example a late button press in Discord.
+        if (IsOver)
+        {
+            throw new InvalidOperationException("The round is already over.");
+        }
+    }
+
+    private void PlayDealerTurn()
+    {
+        // The dealer has no choices: they follow the house rule in Dealer until it says stop.
+        while (_dealer.WillHit(DealerHand))
+        {
+            DealerHand.Add(_deck.Draw());
+        }
+    }
 
     private void DealOpeningCards()
     {
