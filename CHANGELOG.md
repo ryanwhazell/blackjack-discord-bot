@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Data layer: EF Core with SQLite, a `Players` table (Discord ID and chip balance, never negative) with its first migration, and `PlayerAccountService` to read, add and spend chips, with tests against an in-memory SQLite database
+- `dotnet-ef` as a local tool (`dotnet tool restore`) for creating migrations
 - Core domain: `PayoutCalculator` that returns the chips paid back for each outcome (win 1:1, blackjack 3:2 rounded up, push returns the bet), with unit tests
 - Discord: `/blackjack [bet]` slash command for solo games, with Hit, Stand and Double Down buttons that edit the game message in place; only the player who started a game can press its buttons
 - Bot test project with unit tests for `ActiveGameStore`

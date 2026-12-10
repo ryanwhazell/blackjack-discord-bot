@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Blackjack.Bot.Tests/Blackjack.Bot.Tests.csproj" />
     <Project Path="tests/Blackjack.Core.Tests/Blackjack.Core.Tests.csproj" />
+    <Project Path="tests/Blackjack.Data.Tests/Blackjack.Data.Tests.csproj" />
   </Folder>
 </Solution>
