@@ -36,7 +36,5 @@ public sealed class OutcomeEvaluator
         {
             return Outcome.Push;
         }
-
-        // Gotta build the rest of the checks
     }
 }
