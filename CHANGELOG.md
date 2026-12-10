@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Discord: `/blackjack [bet]` slash command for solo games, with Hit, Stand and Double Down buttons that edit the game message in place; only the player who started a game can press its buttons
+- Bot test project with unit tests for `ActiveGameStore`
 - Core domain: `Round.Bet` (validated as greater than zero), `Round.CanDoubleDown`, and `Round.DoubleDown()`, which doubles the bet, draws one card, and stands unless the player busts, with unit tests
 - Core domain: `Round.Hit()` and `Round.Stand()`, with the dealer playing out their hand on stand, auto-stand on 21, and errors for acting on a finished round, with unit tests
 - Core domain: `Round` that deals the opening two cards each to player and dealer (alternating, player first) and ends the round immediately on a blackjack, with unit tests
@@ -18,3 +20,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Discord bot connects and logs in via token from configuration.
 - Initial solution scaffold: Core, Data, Bot, and test projects.
 - Created README.md and CHANGELOG.md files.
+
+### Removed
+- Placeholder `/hello` command, now replaced by `/blackjack` as the example of a slash command with buttons
