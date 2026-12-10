@@ -18,16 +18,17 @@ slash commands.
 
 - C# / .NET 11
 - Discord.Net
-- SQLite with EF Core (planned)
+- SQLite with EF Core
 - xUnit
 
 ## Project Structure
 
 - `src/Blackjack.Core`: game rules and domain logic (no Discord dependency)
-- `src/Blackjack.Data`: persistence layer (planned)
+- `src/Blackjack.Data`: persistence layer (EF Core + SQLite): player balances and migrations
 - `src/Blackjack.Bot`: Discord host, commands and buttons
 - `tests/Blackjack.Core.Tests`: unit tests for the game rules
 - `tests/Blackjack.Bot.Tests`: unit tests for the bot
+- `tests/Blackjack.Data.Tests`: tests for the data layer, run against an in-memory SQLite database
 
 ## Getting Started
 
