@@ -20,6 +20,7 @@ slash commands.
 - Discord.Net
 - SQLite with EF Core
 - xUnit
+- GitHub Actions for CI: every pull request and push to `main` is built and tested
 
 ## Project Structure
 
@@ -81,6 +82,7 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 
 ## Roadmap
 
+- [x] Continuous integration: build and tests run on every pull request (GitHub Actions)
 - [x] Core game rules: deck, hand scoring, dealer, outcomes
 - [x] Rounds with Hit, Stand and Double Down
 - [x] Solo games in Discord with buttons
@@ -89,7 +91,8 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [ ] Weekly reset and top-5 leaderboard
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API
-- [ ] Continuous delivery: versioned releases deployed to hosting
+- [ ] Docker image for the bot, with the SQLite database on a persistent volume
+- [ ] Continuous delivery: tagged releases build the Docker image and deploy it to hosting
 
 ## License
 

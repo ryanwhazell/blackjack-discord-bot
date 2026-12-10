@@ -1,21 +1,30 @@
 using Blackjack.Bot.Games;
 using Blackjack.Core;
+using Blackjack.Data;
 
 using Discord.Interactions;
 using Discord.WebSocket;
+
+using Microsoft.Extensions.Options;
 
 namespace Blackjack.Bot.Modules;
 
 /// <summary>
 /// The /blackjack command and its Hit, Stand and Double Down buttons, for solo games.
 /// </summary>
-public sealed class BlackjackModule(ActiveGameStore games) : InteractionModuleBase<SocketInteractionContext>
+public sealed class BlackjackModule(
+    ActiveGameStore games,
+    PlayerAccountService playerAccount,
+    ChipCalendar calendar,
+    IOptions<ChipOptions> chipOptions) : InteractionModuleBase<SocketInteractionContext>
 {
     [SlashCommand("blackjack", "Play a round of blackjack against the dealer")]
     public async Task StartAsync(
         // MinValue makes Discord itself refuse a bet below 1, before it ever reaches the bot.
         [Summary(description: "How many chips to bet")][MinValue(1)] int bet = 1)
     {
+        var allowanceNotice = await ClaimDailyAllowanceAsync();
+
         var deck = new Deck();
         deck.Shuffle();
 
@@ -29,8 +38,25 @@ public sealed class BlackjackModule(ActiveGameStore games) : InteractionModuleBa
         }
 
         await RespondAsync(
+            text: allowanceNotice,
             embed: RoundView.BuildEmbed(round, PlayerName),
             components: RoundView.BuildButtons(round, game.Id));
+    }
+
+    [SlashCommand("balance", "View your current chips")]
+    public async Task BalanceAsync()
+    {
+        var allowanceNotice = await ClaimDailyAllowanceAsync();
+        var balance = await playerAccount.GetBalanceAsync(Context.User.Id);
+
+        var message = $"Your balance is: **{balance}** chips.";
+
+        if (allowanceNotice is not null)
+        {
+            message = allowanceNotice + "\n" + message;
+        }
+
+        await RespondAsync(message, ephemeral: true);
     }
 
     // The "*" captures the part of the custom ID after the prefix, which is the game ID.
@@ -42,6 +68,18 @@ public sealed class BlackjackModule(ActiveGameStore games) : InteractionModuleBa
 
     [ComponentInteraction(GameButtons.DoubleDown + ":*")]
     public Task DoubleDownAsync(string gameId) => PlayAsync(gameId, round => round.DoubleDown());
+
+    /// <summary>
+    /// Gives the player today's allowance if they haven't had it yet. Call at the start of each slash command.
+    /// </summary>
+    /// <returns>A message to show the player if chips were given; otherwise null.</returns>
+    private async Task<string?> ClaimDailyAllowanceAsync()
+    {
+        var amount = chipOptions.Value.DailyAllowance;
+        var claimed = await playerAccount.TryClaimDailyAllowanceAsync(Context.User.Id, calendar.Today(), amount);
+
+        return claimed ? $"🎁 You received your daily **{amount}** chips!" : null;
+    }
 
     private string PlayerName => Context.User.GlobalName ?? Context.User.Username;
 

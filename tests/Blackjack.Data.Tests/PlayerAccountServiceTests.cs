@@ -8,6 +8,10 @@ public sealed class PlayerAccountServiceTests : IDisposable
 {
     private const ulong Alice = 1;
     private const ulong Bob = 2;
+    private const int Allowance = 100;
+
+    // A fixed date rather than "now", so the tests give the same result whatever day they run.
+    private static readonly DateOnly Today = new(2026, 12, 10);
 
     private readonly TestDatabase _database = new();
     private readonly PlayerAccountService _accounts;
@@ -101,6 +105,59 @@ public sealed class PlayerAccountServiceTests : IDisposable
     {
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _accounts.AddChipsAsync(Alice, amount));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _accounts.TrySpendChipsAsync(Alice, amount));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _accounts.TryClaimDailyAllowanceAsync(Alice, Today, amount));
+    }
+
+    [Fact]
+    public async Task ClaimAllowance_NewPlayer_GetsChips()
+    {
+        var claimed = await _accounts.TryClaimDailyAllowanceAsync(Alice, Today, Allowance);
+
+        Assert.True(claimed);
+        Assert.Equal(Allowance, await _accounts.GetBalanceAsync(Alice));
+    }
+
+    [Fact]
+    public async Task ClaimAllowance_TwiceSameDay_OnlyPaysOnce()
+    {
+        await _accounts.TryClaimDailyAllowanceAsync(Alice, Today, Allowance);
+
+        var claimedAgain = await _accounts.TryClaimDailyAllowanceAsync(Alice, Today, Allowance);
+
+        Assert.False(claimedAgain);
+        Assert.Equal(Allowance, await _accounts.GetBalanceAsync(Alice));
+    }
+
+    [Fact]
+    public async Task ClaimAllowance_NextDay_PaysAgain()
+    {
+        await _accounts.TryClaimDailyAllowanceAsync(Alice, Today, Allowance);
+
+        var claimedTomorrow = await _accounts.TryClaimDailyAllowanceAsync(Alice, Today.AddDays(1), Allowance);
+
+        Assert.True(claimedTomorrow);
+        Assert.Equal(Allowance * 2, await _accounts.GetBalanceAsync(Alice));
+    }
+
+    [Fact]
+    public async Task ClaimAllowance_AddsToExistingBalance()
+    {
+        await _accounts.AddChipsAsync(Alice, 50);
+
+        await _accounts.TryClaimDailyAllowanceAsync(Alice, Today, Allowance);
+
+        Assert.Equal(50 + Allowance, await _accounts.GetBalanceAsync(Alice));
+    }
+
+    [Fact]
+    public async Task ClaimAllowance_IsTrackedPerPlayer()
+    {
+        await _accounts.TryClaimDailyAllowanceAsync(Alice, Today, Allowance);
+
+        var bobClaimed = await _accounts.TryClaimDailyAllowanceAsync(Bob, Today, Allowance);
+
+        Assert.True(bobClaimed);
+        Assert.Equal(Allowance, await _accounts.GetBalanceAsync(Bob));
     }
 
     [Fact]

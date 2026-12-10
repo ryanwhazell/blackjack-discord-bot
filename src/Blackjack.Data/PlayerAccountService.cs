@@ -62,6 +62,36 @@ public sealed class PlayerAccountService(IDbContextFactory<BlackjackDbContext> c
         return rowsUpdated == 1;
     }
 
+    /// <summary>
+    /// Gives the player their daily allowance, unless they've already had it today.
+    /// Creates the player's row the first time.
+    /// </summary>
+    /// <param name="today">
+    /// Today's date in the bot's configured time zone. The caller works this out, so this class
+    /// doesn't need to know about time zones, and tests can pass any date they like.
+    /// </param>
+    /// <returns>True if the chips were given; false if the player had already claimed today.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is zero or negative.</exception>
+    public async Task<bool> TryClaimDailyAllowanceAsync(ulong playerId, DateOnly today, int amount, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await EnsurePlayerExistsAsync(db, playerId, cancellationToken);
+
+        // Like TrySpendChipsAsync, the check ("not claimed today yet") and the change happen in one
+        // UPDATE statement. If two commands arrive at the same moment, the first sets the date to today,
+        // so the second no longer matches and updates nothing: the allowance can't be paid twice.
+        var rowsUpdated = await db.Players
+            .Where(p => p.DiscordUserId == playerId
+                && (p.LastAllowanceDate == null || p.LastAllowanceDate < today))
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(p => p.Balance, p => p.Balance + amount)
+                .SetProperty(p => p.LastAllowanceDate, today), cancellationToken);
+
+        return rowsUpdated == 1;
+    }
+
     private static async Task EnsurePlayerExistsAsync(BlackjackDbContext db, ulong playerId, CancellationToken cancellationToken)
     {
         if (await db.Players.AnyAsync(p => p.DiscordUserId == playerId, cancellationToken))

@@ -10,4 +10,7 @@ public sealed class Player
 
     /// <summary>Chips the player currently holds. The database refuses negative values.</summary>
     public int Balance { get; set; }
+
+    /// <summary>The last date a player recieved their daily allowance of chips.</summary>
+    public DateOnly? LastAllowanceDate { get; set; }
 }
