@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Core domain: `Round.Hit()` and `Round.Stand()`, with the dealer playing out their hand on stand, auto-stand on 21, and errors for acting on a finished round, with unit tests
 - Core domain: `Round` that deals the opening two cards each to player and dealer (alternating, player first) and ends the round immediately on a blackjack, with unit tests
 - Core domain: `Deck.Stacked(...)` test helper for creating deterministic decks with cards in a specified draw order
 - Core domain: `OutcomeEvaluator` and `Outcome` that decide the result of a finished hand against the dealer, with unit tests
