@@ -24,6 +24,7 @@ public sealed class Round
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bet);
 
         _deck = deck;
+        InitialBet = bet;
         Bet = bet;
         DealOpeningCards();
         CheckForBlackjack();
@@ -38,6 +39,12 @@ public sealed class Round
 
     /// <summary>The chips at stake. Only the round itself can change it, for example when doubling down.</summary>
     public int Bet { get; private set; }
+
+    /// <summary>
+    /// The bet the round started with. Unlike <see cref="Bet"/>, it never changes, even after doubling down,
+    /// so it can be used to offer the same bet again in a new round.
+    /// </summary>
+    public int InitialBet { get; }
 
     public bool IsOver => Outcome is not null;
 

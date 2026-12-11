@@ -14,6 +14,7 @@ slash commands.
 - `/blackjack [bet]`: start a solo game against the dealer. The bet is optional and defaults to 1,
   and is taken from your balance when the game starts. Play with the **Hit**, **Stand** and
   **Double Down** buttons on the game message. Double Down takes the same bet again.
+  When the round ends, **Play again** starts a new game with the same starting bet.
 - `/balance`: see how many chips you have.
 - `/leave`: leave your current game. Your bet is not returned.
 - `/leaderboard`: see this server's top 5 players by balance, and when the week resets.
@@ -109,7 +110,7 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] Real chips in the bot: daily allowance, bets from your balance, `/balance`
 - [x] `/leaderboard`: each server's top 5
 - [ ] Weekly reset: post the final top 5 to a chosen channel, then wipe balances
-- [ ] Play Again button on finished rounds
+- [x] Play Again button on finished rounds
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API
 - [ ] Docker image for the bot, with the SQLite database on a persistent volume
