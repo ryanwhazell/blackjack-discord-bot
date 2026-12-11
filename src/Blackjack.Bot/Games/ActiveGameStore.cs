@@ -38,9 +38,13 @@ public sealed class ActiveGameStore
     }
 
     /// <summary>Stops tracking a finished game.</summary>
-    public void End(ActiveGame game)
+    /// <returns>
+    /// True if this call ended it; false if it had already been ended (or replaced).
+    /// Only one caller ever gets true, so whoever does can safely pay out, exactly once.
+    /// </returns>
+    public bool TryEnd(ActiveGame game)
     {
         // Removes the entry only if it is still this exact game, never a newer one the player has started since.
-        _games.TryRemove(new KeyValuePair<ulong, ActiveGame>(game.PlayerId, game));
+        return _games.TryRemove(new KeyValuePair<ulong, ActiveGame>(game.PlayerId, game));
     }
 }

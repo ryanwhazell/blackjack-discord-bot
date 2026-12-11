@@ -51,24 +51,36 @@ public class ActiveGameStoreTests
     }
 
     [Fact]
-    public void End_RemovesTheGame()
+    public void TryEnd_RemovesTheGame()
     {
         var game = _store.Start(Alice, NewRound());
 
-        _store.End(game);
+        var ended = _store.TryEnd(game);
 
+        Assert.True(ended);
         Assert.Null(_store.Find(Alice, game.Id));
     }
 
     [Fact]
-    public void End_OldGame_KeepsTheNewerOne()
+    public void TryEnd_Twice_OnlySucceedsOnce()
+    {
+        // Two clicks finishing the same game must not both be told to pay out.
+        var game = _store.Start(Alice, NewRound());
+
+        Assert.True(_store.TryEnd(game));
+        Assert.False(_store.TryEnd(game));
+    }
+
+    [Fact]
+    public void TryEnd_OldGame_KeepsTheNewerOne()
     {
         // Alice started a new game before the old one was cleaned up.
         var oldGame = _store.Start(Alice, NewRound());
         var newGame = _store.Start(Alice, NewRound());
 
-        _store.End(oldGame);
+        var ended = _store.TryEnd(oldGame);
 
+        Assert.False(ended);
         Assert.Same(newGame, _store.Find(Alice, newGame.Id));
     }
 
@@ -78,7 +90,7 @@ public class ActiveGameStoreTests
         var alices = _store.Start(Alice, NewRound());
         var bobs = _store.Start(Bob, NewRound());
 
-        _store.End(alices);
+        _store.TryEnd(alices);
 
         Assert.Same(bobs, _store.Find(Bob, bobs.Id));
     }
