@@ -92,6 +92,33 @@ public sealed class PlayerAccountService(IDbContextFactory<BlackjackDbContext> c
         return rowsUpdated == 1;
     }
 
+    /// <summary>
+    /// Records that the player has used the bot in this server, so they appear on its leaderboard.
+    /// Safe to call on every command: a player already recorded for the server is left as they are.
+    /// </summary>
+    public async Task RecordGuildAsync(ulong playerId, ulong guildId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await EnsurePlayerExistsAsync(db, playerId, cancellationToken);
+
+        if (await db.PlayerGuilds.AnyAsync(pg => pg.DiscordUserId == playerId && pg.GuildId == guildId, cancellationToken))
+        {
+            return;
+        }
+
+        db.PlayerGuilds.Add(new PlayerGuild { DiscordUserId = playerId, GuildId = guildId });
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another command from this player recorded the same server between our check and our insert.
+            // The row exists either way, which is all we need.
+        }
+    }
+
     private static async Task EnsurePlayerExistsAsync(BlackjackDbContext db, ulong playerId, CancellationToken cancellationToken)
     {
         if (await db.Players.AnyAsync(p => p.DiscordUserId == playerId, cancellationToken))
