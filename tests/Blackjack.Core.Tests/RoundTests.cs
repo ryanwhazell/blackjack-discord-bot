@@ -300,6 +300,17 @@ public class RoundTests
     }
 
     [Fact]
+    public void DoubleDown_KeepsInitialBet()
+    {
+        // Same cards as above: Bet doubles, but InitialBet still shows what the round started with.
+        var round = RoundOf(Rank.Five, Rank.Ten, Rank.Six, Rank.Seven, Rank.Nine);
+
+        round.DoubleDown();
+
+        Assert.Equal(DefaultBet, round.InitialBet);
+    }
+
+    [Fact]
     public void DoubleDown_TakesOneCardThenDealerPlays()
     {
         // Player: 5 + 6 = 11, doubles and draws a 9 = 20.

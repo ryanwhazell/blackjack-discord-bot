@@ -29,13 +29,20 @@ public static class RoundView
         return embed.Build();
     }
 
-    public static MessageComponent BuildButtons(Round round, Guid gameId)
+    public static MessageComponent BuildButtons(ActiveGame game)
     {
+        var round = game.Round;
+        var gameId = game.Id;
         var buttons = new ComponentBuilder();
 
-        // A finished round gets no buttons, so there is nothing left to press.
+        // A finished round only offers Play Again, at the bet it started with (not a doubled one).
         if (round.IsOver)
         {
+            buttons.WithButton(
+                $"Play again ({round.InitialBet})",
+                GameButtons.PlayAgainIdFor(game.PlayerId, round.InitialBet),
+                ButtonStyle.Primary);
+
             return buttons.Build();
         }
 

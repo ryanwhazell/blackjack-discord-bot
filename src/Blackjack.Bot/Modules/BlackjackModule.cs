@@ -19,9 +19,31 @@ public sealed class BlackjackModule(
     private static readonly PayoutCalculator Payouts = new();
 
     [SlashCommand("blackjack", "Play a round of blackjack against the dealer")]
-    public async Task StartAsync(
+    public Task StartAsync(
         // MinValue makes Discord itself refuse a bet below 1, before it ever reaches the bot.
-        [Summary(description: "How many chips to bet")][MinValue(1)] int bet = 1)
+        [Summary(description: "How many chips to bet")][MinValue(1)] int bet = 1) => StartGameAsync(bet);
+
+    // The two "*"s capture the player ID and the bet from the custom ID, "bj-again:{player ID}:{bet}".
+    [ComponentInteraction(GameButtons.PlayAgain + ":*:*")]
+    public async Task PlayAgainAsync(string playerId, string bet)
+    {
+        // Only the player whose round it was can use its Play Again button. The bet is checked too:
+        // custom IDs come from our own buttons, but it costs nothing to refuse anything malformed.
+        if (!ulong.TryParse(playerId, out var ownerId) || ownerId != Context.User.Id
+            || !int.TryParse(bet, out var amount) || amount < 1)
+        {
+            await RespondAsync("This isn't your game. Start your own with `/blackjack`.", ephemeral: true);
+            return;
+        }
+
+        await StartGameAsync(amount);
+    }
+
+    /// <summary>
+    /// Starts a new game for the player, from either the /blackjack command or a Play Again button.
+    /// The reply is a new message, so the finished round above it stays visible.
+    /// </summary>
+    private async Task StartGameAsync(int bet)
     {
         var allowanceNotice = await CheckInAsync();
 
@@ -65,7 +87,7 @@ public sealed class BlackjackModule(
         await RespondAsync(
             text: JoinLines(allowanceNotice, payoutNotice),
             embed: RoundView.BuildEmbed(round, PlayerName),
-            components: RoundView.BuildButtons(round, game.Id));
+            components: RoundView.BuildButtons(game));
     }
 
     [SlashCommand("balance", "View your current chips")]
@@ -125,7 +147,7 @@ public sealed class BlackjackModule(
         return RespondAsync(
             text: JoinLines(allowanceNotice, notice),
             embed: RoundView.BuildEmbed(game.Round, PlayerName),
-            components: RoundView.BuildButtons(game.Round, game.Id),
+            components: RoundView.BuildButtons(game),
             ephemeral: true);
     }
 
@@ -244,7 +266,7 @@ public sealed class BlackjackModule(
             }
 
             message.Embed = RoundView.BuildEmbed(game.Round, PlayerName);
-            message.Components = RoundView.BuildButtons(game.Round, game.Id);
+            message.Components = RoundView.BuildButtons(game);
         });
     }
 }
