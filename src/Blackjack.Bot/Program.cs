@@ -1,5 +1,6 @@
 using Blackjack.Bot;
 using Blackjack.Bot.Games;
+using Blackjack.Data;
 using Discord;
 using Discord.WebSocket;
 using Discord.Interactions;
@@ -11,6 +12,23 @@ builder.Services
     .Bind(builder.Configuration.GetSection(DiscordOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
+
+builder.Services
+    .AddOptions<ChipOptions>()
+    .Bind(builder.Configuration.GetSection(ChipOptions.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(
+        chips => TimeZoneInfo.TryFindSystemTimeZoneById(chips.TimeZone, out _),
+        $"{ChipOptions.SectionName}:TimeZone is not a recognised time zone ID, such as \"America/New_York\".")
+    .ValidateOnStart();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ChipCalendar>();
+
+var connectionString = builder.Configuration.GetConnectionString("Blackjack")
+    ?? throw new InvalidOperationException("Connection string 'Blackjack' is missing from configuration.");
+
+builder.Services.AddBlackjackData(connectionString);
 
 builder.Services.AddSingleton(new DiscordSocketClient(new DiscordSocketConfig
 {
@@ -24,4 +42,9 @@ builder.Services.AddSingleton<ActiveGameStore>();
 
 builder.Services.AddHostedService<BotWorker>();
 
-builder.Build().Run();
+var host = builder.Build();
+
+// Create or update the database before the bot connects, so no command can run against missing tables.
+await host.Services.MigrateBlackjackDatabaseAsync();
+
+await host.RunAsync();
