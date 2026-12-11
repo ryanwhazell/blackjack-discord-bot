@@ -77,7 +77,7 @@ public sealed class BlackjackModule(
         var allowanceNotice = await ClaimDailyAllowanceAsync();
         var balance = await playerAccount.GetBalanceAsync(Context.User.Id);
 
-        await RespondAsync(JoinLines(allowanceNotice, $"Your balance is: **{balance}** chips."), ephemeral: true);
+        await RespondAsync(JoinLines(allowanceNotice, $"Your balance is **{balance}** chips."), ephemeral: true);
     }
 
     [SlashCommand("leave", "Leave your current game. Your bet is not returned.")]

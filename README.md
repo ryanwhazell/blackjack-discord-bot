@@ -7,12 +7,20 @@ Players get daily chips automatically, play solo or at a shared table, and
 compete on a weekly leaderboard. Controls are button-driven, with minimal
 slash commands.
 
-> **Status:** In development. Solo games are playable in Discord; chips and the leaderboard are next.
+> **Status:** In development. Solo games with real chips are playable in Discord; the weekly leaderboard is next.
 
 ## Commands
 
-- `/blackjack [bet]`: start a solo game against the dealer. The bet is optional and defaults to 1.
-  Play with the **Hit**, **Stand** and **Double Down** buttons on the game message.
+- `/blackjack [bet]`: start a solo game against the dealer. The bet is optional and defaults to 1,
+  and is taken from your balance when the game starts. Play with the **Hit**, **Stand** and
+  **Double Down** buttons on the game message. Double Down takes the same bet again.
+- `/balance`: see how many chips you have.
+- `/leave`: leave your current game. Your bet is not returned.
+
+You can only play one game at a time: finish or leave your current game before starting another.
+If you try `/blackjack` while a game is in progress, the bot shows you that game again.
+
+The first command you use each day also gives you your daily chips.
 
 ## Tech Stack
 
@@ -62,6 +70,15 @@ Without it, commands register globally, which can take a while to show up.
 dotnet run --project src/Blackjack.Bot
 ```
 
+The database file is created, and kept up to date with migrations, when the bot starts.
+
+### Chip settings
+
+The `Chips` section of `src/Blackjack.Bot/appsettings.json` controls:
+
+- `DailyAllowance`: chips given once a day (default 100)
+- `TimeZone`: the IANA time zone that decides when a new day starts, such as `America/New_York`
+
 ### Run the tests
 
 ```
@@ -87,7 +104,7 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] Rounds with Hit, Stand and Double Down
 - [x] Solo games in Discord with buttons
 - [x] Payout rules and balance storage (SQLite)
-- [ ] Real chips in the bot: daily allowance, bets from your balance, `/balance`
+- [x] Real chips in the bot: daily allowance, bets from your balance, `/balance`
 - [ ] Weekly reset and top-5 leaderboard
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API

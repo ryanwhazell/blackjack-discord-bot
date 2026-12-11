@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Discord: real chips. `/blackjack` takes the bet from the player's balance (refusing bets they can't afford), Double Down charges the extra bet, and finished rounds pay out using `PayoutCalculator`; a double click can't pay out twice
+- Discord: `/balance` command to view your chips
+- Discord: `/leave` command to leave your current game, forfeiting the bet
+- Daily allowance given automatically the first time a player uses a command each day, with the amount and time zone set in the `Chips` section of appsettings
+- Database is created and migrated automatically when the bot starts
 - Data layer: EF Core with SQLite, a `Players` table (Discord ID and chip balance, never negative) with its first migration, and `PlayerAccountService` to read, add and spend chips, with tests against an in-memory SQLite database
 - `dotnet-ef` as a local tool (`dotnet tool restore`) for creating migrations
 - Core domain: `PayoutCalculator` that returns the chips paid back for each outcome (win 1:1, blackjack 3:2 rounded up, push returns the bet), with unit tests
@@ -23,6 +28,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Discord bot connects and logs in via token from configuration.
 - Initial solution scaffold: Core, Data, Bot, and test projects.
 - Created README.md and CHANGELOG.md files.
+
+### Changed
+- Discord: a player can only have one game at a time. `/blackjack` during a game shows that game again, instead of replacing it and losing its bet
 
 ### Removed
 - Placeholder `/hello` command, now replaced by `/blackjack` as the example of a slash command with buttons
