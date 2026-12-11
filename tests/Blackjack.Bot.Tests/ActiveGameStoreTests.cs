@@ -22,10 +22,60 @@ public class ActiveGameStoreTests
         return new Round(deck, 1);
     }
 
+    // For tests that just need the player to have a game in progress.
+    private ActiveGame StartGame(ulong playerId)
+    {
+        Assert.True(_store.TryStart(playerId, NewRound(), out var game));
+        return game;
+    }
+
+    [Fact]
+    public void TryStart_NoGameInProgress_StartsOne()
+    {
+        var round = NewRound();
+
+        var started = _store.TryStart(Alice, round, out var game);
+
+        Assert.True(started);
+        Assert.Same(round, game.Round);
+        Assert.Same(game, _store.FindCurrent(Alice));
+    }
+
+    [Fact]
+    public void TryStart_GameInProgress_RefusesAndReturnsTheExistingGame()
+    {
+        var first = StartGame(Alice);
+
+        var started = _store.TryStart(Alice, NewRound(), out var game);
+
+        // The player is shown their existing game again, and it keeps working.
+        Assert.False(started);
+        Assert.Same(first, game);
+        Assert.Same(first, _store.Find(Alice, first.Id));
+    }
+
+    [Fact]
+    public void TryStart_AfterGameEnded_StartsANewOne()
+    {
+        var first = StartGame(Alice);
+        _store.TryEnd(first);
+
+        var started = _store.TryStart(Alice, NewRound(), out var second);
+
+        Assert.True(started);
+        Assert.NotSame(first, second);
+    }
+
+    [Fact]
+    public void FindCurrent_NoGame_ReturnsNull()
+    {
+        Assert.Null(_store.FindCurrent(Alice));
+    }
+
     [Fact]
     public void Find_PlayersOwnGame_ReturnsIt()
     {
-        var game = _store.Start(Alice, NewRound());
+        var game = StartGame(Alice);
 
         Assert.Same(game, _store.Find(Alice, game.Id));
     }
@@ -34,38 +84,28 @@ public class ActiveGameStoreTests
     public void Find_SomeoneElsesGame_ReturnsNull()
     {
         // Bob clicks a button on Alice's game message.
-        var game = _store.Start(Alice, NewRound());
+        var game = StartGame(Alice);
 
         Assert.Null(_store.Find(Bob, game.Id));
     }
 
     [Fact]
-    public void Start_AgainReplacesEarlierGame()
-    {
-        var first = _store.Start(Alice, NewRound());
-        var second = _store.Start(Alice, NewRound());
-
-        // Buttons on the first message no longer work; the new game's do.
-        Assert.Null(_store.Find(Alice, first.Id));
-        Assert.Same(second, _store.Find(Alice, second.Id));
-    }
-
-    [Fact]
     public void TryEnd_RemovesTheGame()
     {
-        var game = _store.Start(Alice, NewRound());
+        var game = StartGame(Alice);
 
         var ended = _store.TryEnd(game);
 
         Assert.True(ended);
         Assert.Null(_store.Find(Alice, game.Id));
+        Assert.Null(_store.FindCurrent(Alice));
     }
 
     [Fact]
     public void TryEnd_Twice_OnlySucceedsOnce()
     {
         // Two clicks finishing the same game must not both be told to pay out.
-        var game = _store.Start(Alice, NewRound());
+        var game = StartGame(Alice);
 
         Assert.True(_store.TryEnd(game));
         Assert.False(_store.TryEnd(game));
@@ -74,9 +114,10 @@ public class ActiveGameStoreTests
     [Fact]
     public void TryEnd_OldGame_KeepsTheNewerOne()
     {
-        // Alice started a new game before the old one was cleaned up.
-        var oldGame = _store.Start(Alice, NewRound());
-        var newGame = _store.Start(Alice, NewRound());
+        // A late click on Alice's finished game arrives after she has started a new one.
+        var oldGame = StartGame(Alice);
+        _store.TryEnd(oldGame);
+        var newGame = StartGame(Alice);
 
         var ended = _store.TryEnd(oldGame);
 
@@ -87,8 +128,8 @@ public class ActiveGameStoreTests
     [Fact]
     public void PlayersGamesAreIndependent()
     {
-        var alices = _store.Start(Alice, NewRound());
-        var bobs = _store.Start(Bob, NewRound());
+        var alices = StartGame(Alice);
+        var bobs = StartGame(Bob);
 
         _store.TryEnd(alices);
 

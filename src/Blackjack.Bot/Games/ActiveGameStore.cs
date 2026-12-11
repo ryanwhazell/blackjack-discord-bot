@@ -10,7 +10,7 @@ namespace Blackjack.Bot.Games;
 /// anything that must survive between a command and its button clicks has to live here.
 /// </summary>
 /// <remarks>
-/// Games are held in memory only, so a bot restart ends them. Persistence comes with the chips work.
+/// Games are held in memory only, so a bot restart ends them, and their bets are lost.
 /// </remarks>
 public sealed class ActiveGameStore
 {
@@ -18,28 +18,43 @@ public sealed class ActiveGameStore
     private readonly ConcurrentDictionary<ulong, ActiveGame> _games = new();
 
     /// <summary>
-    /// Starts tracking a new game for the player. An unfinished earlier game is replaced:
-    /// its buttons stop working, because its ID no longer matches.
+    /// Starts tracking a new game for the player, unless they already have one in progress.
+    /// A player must finish or leave their game before starting another.
     /// </summary>
-    public ActiveGame Start(ulong playerId, Round round)
+    /// <param name="game">
+    /// The new game if one was started; otherwise the game the player already has, so it can be shown to them again.
+    /// </param>
+    /// <returns>True if a new game was started; false if the player already had one.</returns>
+    public bool TryStart(ulong playerId, Round round, out ActiveGame game)
     {
-        var game = new ActiveGame(Guid.NewGuid(), playerId, round);
-        _games[playerId] = game;
-        return game;
+        var newGame = new ActiveGame(Guid.NewGuid(), playerId, round);
+
+        // GetOrAdd checks for an existing game and adds the new one in a single step, so two commands
+        // arriving at the same moment can't both start a game. It returns whichever game ends up stored:
+        // ours if it was added, or the one that was already there.
+        game = _games.GetOrAdd(playerId, newGame);
+
+        return ReferenceEquals(game, newGame);
+    }
+
+    /// <summary>The player's game in progress, or null if they don't have one.</summary>
+    public ActiveGame? FindCurrent(ulong playerId)
+    {
+        return _games.TryGetValue(playerId, out var game) ? game : null;
     }
 
     /// <summary>
     /// Finds the player's game, but only if it is the one with this ID.
-    /// Returns null for someone else's game, a replaced game, or a finished game.
+    /// Returns null for someone else's game or a finished game.
     /// </summary>
     public ActiveGame? Find(ulong playerId, Guid gameId)
     {
         return _games.TryGetValue(playerId, out var game) && game.Id == gameId ? game : null;
     }
 
-    /// <summary>Stops tracking a finished game.</summary>
+    /// <summary>Stops tracking a game, because it finished or the player left it.</summary>
     /// <returns>
-    /// True if this call ended it; false if it had already been ended (or replaced).
+    /// True if this call ended it; false if it had already been ended.
     /// Only one caller ever gets true, so whoever does can safely pay out, exactly once.
     /// </returns>
     public bool TryEnd(ActiveGame game)

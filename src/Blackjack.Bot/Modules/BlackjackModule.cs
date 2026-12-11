@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace Blackjack.Bot.Modules;
 
 /// <summary>
-/// The /blackjack command and its Hit, Stand and Double Down buttons, for solo games.
+/// Solo games: the /blackjack command with its Hit, Stand and Double Down buttons, plus /balance and /leave.
 /// </summary>
 public sealed class BlackjackModule(
     ActiveGameStore games,
@@ -28,6 +28,15 @@ public sealed class BlackjackModule(
     {
         var allowanceNotice = await ClaimDailyAllowanceAsync();
 
+        // Checked before the bet so the player hears about their unfinished game rather than,
+        // say, a low balance. This check is only for the message: TryStart below is what actually
+        // guarantees one game per player, even if two commands arrive at once.
+        if (games.FindCurrent(Context.User.Id) is { } current)
+        {
+            await ShowGameInProgressAsync(current, allowanceNotice);
+            return;
+        }
+
         // Takes the bet from the player's balance. If they can't afford it, nothing is taken and no game starts.
         if (!await playerAccount.TrySpendChipsAsync(Context.User.Id, bet))
         {
@@ -43,7 +52,15 @@ public sealed class BlackjackModule(
         deck.Shuffle();
 
         var round = new Round(deck, bet);
-        var game = games.Start(Context.User.Id, round);
+
+        // Only fails if another /blackjack from this player started a game since the check above.
+        // The bet was already taken, so it is given back.
+        if (!games.TryStart(Context.User.Id, round, out var game))
+        {
+            await playerAccount.AddChipsAsync(Context.User.Id, bet);
+            await ShowGameInProgressAsync(game, allowanceNotice);
+            return;
+        }
 
         // A blackjack on the deal ends the round before the player can press anything.
         var payoutNotice = round.IsOver ? await SettleAsync(game) : null;
@@ -61,6 +78,25 @@ public sealed class BlackjackModule(
         var balance = await playerAccount.GetBalanceAsync(Context.User.Id);
 
         await RespondAsync(JoinLines(allowanceNotice, $"Your balance is: **{balance}** chips."), ephemeral: true);
+    }
+
+    [SlashCommand("leave", "Leave your current game. Your bet is not returned.")]
+    public async Task LeaveAsync()
+    {
+        var allowanceNotice = await ClaimDailyAllowanceAsync();
+
+        // TryEnd can still fail after FindCurrent found a game: a button click may have finished
+        // the round in between. Either way there is no game left to leave.
+        if (games.FindCurrent(Context.User.Id) is not { } game || !games.TryEnd(game))
+        {
+            await RespondAsync(JoinLines(allowanceNotice, "You don't have a game in progress."), ephemeral: true);
+            return;
+        }
+
+        // Nothing is paid back: the bet was taken when the game started, so leaving simply keeps it.
+        await RespondAsync(
+            JoinLines(allowanceNotice, $"You left your game and forfeited **{game.Round.Bet}** chips."),
+            ephemeral: true);
     }
 
     // The "*" captures the part of the custom ID after the prefix, which is the game ID.
@@ -83,6 +119,22 @@ public sealed class BlackjackModule(
         var claimed = await playerAccount.TryClaimDailyAllowanceAsync(Context.User.Id, calendar.Today(), amount);
 
         return claimed ? $"🎁 You received your daily **{amount}** chips!" : null;
+    }
+
+    /// <summary>
+    /// Tells the player they must finish or leave their current game, and shows it again with working
+    /// buttons, so they can carry on even if the original message has scrolled out of sight.
+    /// </summary>
+    private Task ShowGameInProgressAsync(ActiveGame game, string? allowanceNotice)
+    {
+        var notice = $"You already have a game going. Finish it below, or use `/leave` to forfeit your **{game.Round.Bet}** chips.";
+
+        // Ephemeral: only this player sees it, and it doesn't clutter the channel with a second copy of the table.
+        return RespondAsync(
+            text: JoinLines(allowanceNotice, notice),
+            embed: RoundView.BuildEmbed(game.Round, PlayerName),
+            components: RoundView.BuildButtons(game.Round, game.Id),
+            ephemeral: true);
     }
 
     /// <summary>
