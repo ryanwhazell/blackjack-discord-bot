@@ -5,8 +5,6 @@ using Blackjack.Data;
 using Discord.Interactions;
 using Discord.WebSocket;
 
-using Microsoft.Extensions.Options;
-
 namespace Blackjack.Bot.Modules;
 
 /// <summary>
@@ -15,8 +13,7 @@ namespace Blackjack.Bot.Modules;
 public sealed class BlackjackModule(
     ActiveGameStore games,
     PlayerAccountService playerAccount,
-    ChipCalendar calendar,
-    IOptions<ChipOptions> chipOptions) : InteractionModuleBase<SocketInteractionContext>
+    PlayerCheckIn checkIn) : InteractionModuleBase<SocketInteractionContext>
 {
     // Holds no state, so one shared instance is enough.
     private static readonly PayoutCalculator Payouts = new();
@@ -26,7 +23,7 @@ public sealed class BlackjackModule(
         // MinValue makes Discord itself refuse a bet below 1, before it ever reaches the bot.
         [Summary(description: "How many chips to bet")][MinValue(1)] int bet = 1)
     {
-        var allowanceNotice = await ClaimDailyAllowanceAsync();
+        var allowanceNotice = await CheckInAsync();
 
         // Checked before the bet so the player hears about their unfinished game rather than,
         // say, a low balance. This check is only for the message: TryStart below is what actually
@@ -74,7 +71,7 @@ public sealed class BlackjackModule(
     [SlashCommand("balance", "View your current chips")]
     public async Task BalanceAsync()
     {
-        var allowanceNotice = await ClaimDailyAllowanceAsync();
+        var allowanceNotice = await CheckInAsync();
         var balance = await playerAccount.GetBalanceAsync(Context.User.Id);
 
         await RespondAsync(JoinLines(allowanceNotice, $"Your balance is **{balance}** chips."), ephemeral: true);
@@ -83,7 +80,7 @@ public sealed class BlackjackModule(
     [SlashCommand("leave", "Leave your current game. Your bet is not returned.")]
     public async Task LeaveAsync()
     {
-        var allowanceNotice = await ClaimDailyAllowanceAsync();
+        var allowanceNotice = await CheckInAsync();
 
         // TryEnd can still fail after FindCurrent found a game: a button click may have finished
         // the round in between. Either way there is no game left to leave.
@@ -110,16 +107,11 @@ public sealed class BlackjackModule(
     public Task DoubleDownAsync(string gameId) => PlayAsync(gameId, round => round.DoubleDown(), doublesBet: true);
 
     /// <summary>
-    /// Gives the player today's allowance if they haven't had it yet. Call at the start of each slash command.
+    /// Gives the player today's allowance if they haven't had it yet, and records this server for its
+    /// leaderboard. Call at the start of each slash command.
     /// </summary>
     /// <returns>A message to show the player if chips were given; otherwise null.</returns>
-    private async Task<string?> ClaimDailyAllowanceAsync()
-    {
-        var amount = chipOptions.Value.DailyAllowance;
-        var claimed = await playerAccount.TryClaimDailyAllowanceAsync(Context.User.Id, calendar.Today(), amount);
-
-        return claimed ? $"🎁 You received your daily **{amount}** chips!" : null;
-    }
+    private Task<string?> CheckInAsync() => checkIn.CheckInAsync(Context.User.Id, Context.Guild?.Id);
 
     /// <summary>
     /// Tells the player they must finish or leave their current game, and shows it again with working

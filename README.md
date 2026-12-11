@@ -7,7 +7,7 @@ Players get daily chips automatically, play solo or at a shared table, and
 compete on a weekly leaderboard. Controls are button-driven, with minimal
 slash commands.
 
-> **Status:** In development. Solo games with real chips are playable in Discord; the weekly leaderboard is next.
+> **Status:** In development. Solo games with real chips and a leaderboard are playable in Discord; the weekly reset is next.
 
 ## Commands
 
@@ -16,6 +16,8 @@ slash commands.
   **Double Down** buttons on the game message. Double Down takes the same bet again.
 - `/balance`: see how many chips you have.
 - `/leave`: leave your current game. Your bet is not returned.
+- `/leaderboard`: see this server's top 5 players by balance, and when the week resets.
+  Players appear on a server's leaderboard once they've used the bot there.
 
 You can only play one game at a time: finish or leave your current game before starting another.
 If you try `/blackjack` while a game is in progress, the bot shows you that game again.
@@ -105,7 +107,9 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] Solo games in Discord with buttons
 - [x] Payout rules and balance storage (SQLite)
 - [x] Real chips in the bot: daily allowance, bets from your balance, `/balance`
-- [ ] Weekly reset and top-5 leaderboard
+- [x] `/leaderboard`: each server's top 5
+- [ ] Weekly reset: post the final top 5 to a chosen channel, then wipe balances
+- [ ] Play Again button on finished rounds
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API
 - [ ] Docker image for the bot, with the SQLite database on a persistent volume

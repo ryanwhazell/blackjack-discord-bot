@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Discord: `/leaderboard` command showing the server's top 5 players by balance and when the week resets (midnight at the end of Sunday, in the configured time zone)
+- Data layer: `PlayerGuilds` table recording which servers each player has used the bot in, and `LeaderboardService` to rank a server's players, with tests
 - Discord: real chips. `/blackjack` takes the bet from the player's balance (refusing bets they can't afford), Double Down charges the extra bet, and finished rounds pay out using `PayoutCalculator`; a double click can't pay out twice
 - Discord: `/balance` command to view your chips
 - Discord: `/leave` command to leave your current game, forfeiting the bet

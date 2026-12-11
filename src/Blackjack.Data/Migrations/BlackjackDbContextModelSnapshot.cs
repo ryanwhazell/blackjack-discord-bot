@@ -15,7 +15,7 @@ partial class BlackjackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210212106_AddLastAllowanceDate";
+    public override string LastMigrationId => "20261211164858_AddPlayerGuilds";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -39,6 +39,30 @@ partial class BlackjackDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("CK_Players_Balance_NotNegative", "\"Balance\" >= 0");
                     });
+            });
+
+        modelBuilder.Entity("Blackjack.Data.PlayerGuild", b =>
+            {
+                b.Property<ulong>("DiscordUserId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<ulong>("GuildId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("DiscordUserId", "GuildId");
+
+                b.HasIndex("GuildId");
+
+                b.ToTable("PlayerGuilds");
+            });
+
+        modelBuilder.Entity("Blackjack.Data.PlayerGuild", b =>
+            {
+                b.HasOne("Blackjack.Data.Player", null)
+                    .WithMany()
+                    .HasForeignKey("DiscordUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

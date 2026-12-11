@@ -10,6 +10,8 @@ public sealed class BlackjackDbContext(DbContextOptions<BlackjackDbContext> opti
 {
     public DbSet<Player> Players => Set<Player>();
 
+    public DbSet<PlayerGuild> PlayerGuilds => Set<PlayerGuild>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Player>(player =>
@@ -21,6 +23,21 @@ public sealed class BlackjackDbContext(DbContextOptions<BlackjackDbContext> opti
 
             // A rule in the database itself: even buggy code can't save a negative balance.
             player.ToTable(table => table.HasCheckConstraint("CK_Players_Balance_NotNegative", "\"Balance\" >= 0"));
+        });
+
+        modelBuilder.Entity<PlayerGuild>(playerGuild =>
+        {
+            // The pair together is the key, so each player is recorded once per server.
+            playerGuild.HasKey(pg => new { pg.DiscordUserId, pg.GuildId });
+
+            // Every row must belong to a real player. Deleting a player deletes their rows here too.
+            playerGuild.HasOne<Player>()
+                .WithMany()
+                .HasForeignKey(pg => pg.DiscordUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // The leaderboard looks players up by server, so the database keeps an index on it to make that fast.
+            playerGuild.HasIndex(pg => pg.GuildId);
         });
     }
 }
