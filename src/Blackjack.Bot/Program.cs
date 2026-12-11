@@ -24,6 +24,7 @@ builder.Services
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ChipCalendar>();
+builder.Services.AddSingleton<PlayerCheckIn>();
 
 var connectionString = builder.Configuration.GetConnectionString("Blackjack")
     ?? throw new InvalidOperationException("Connection string 'Blackjack' is missing from configuration.");
