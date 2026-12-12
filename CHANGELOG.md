@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Discord: `/blackjack-leaderboard-channel` command for admins to choose the channel for the weekly results, or turn them off; it checks that the bot can post there. `/leaderboard` shows a hint until a channel is chosen
+- Data layer: `GuildSettings` table and `GuildSettingsService` to save each server's leaderboard channel, with tests
 - Discord: Play Again button on finished rounds, starting a new game at the round's starting bet; only the round's player can use it
 - Core domain: `Round.InitialBet`, the bet a round started with, unchanged by doubling down, with a unit test
 - Discord: `/leaderboard` command showing the server's top 5 players by balance and when the week resets (midnight at the end of Sunday, in the configured time zone)

@@ -15,12 +15,25 @@ partial class BlackjackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211164858_AddPlayerGuilds";
+    public override string LastMigrationId => "20261211184613_AddGuildSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("Blackjack.Data.GuildSettings", b =>
+            {
+                b.Property<ulong>("GuildId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<ulong?>("LeaderboardChannelId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("GuildId");
+
+                b.ToTable("GuildSettings");
+            });
 
         modelBuilder.Entity("Blackjack.Data.Player", b =>
             {

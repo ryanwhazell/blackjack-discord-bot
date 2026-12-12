@@ -12,6 +12,8 @@ public sealed class BlackjackDbContext(DbContextOptions<BlackjackDbContext> opti
 
     public DbSet<PlayerGuild> PlayerGuilds => Set<PlayerGuild>();
 
+    public DbSet<GuildSettings> GuildSettings => Set<GuildSettings>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Player>(player =>
@@ -38,6 +40,15 @@ public sealed class BlackjackDbContext(DbContextOptions<BlackjackDbContext> opti
 
             // The leaderboard looks players up by server, so the database keeps an index on it to make that fast.
             playerGuild.HasIndex(pg => pg.GuildId);
+        });
+
+        modelBuilder.Entity<GuildSettings>(guildSettings =>
+        {
+            // One row per server.
+            guildSettings.HasKey(gs => gs.GuildId);
+
+            // Discord assigns the ID, so the database must not generate one.
+            guildSettings.Property(gs => gs.GuildId).ValueGeneratedNever();
         });
     }
 }
