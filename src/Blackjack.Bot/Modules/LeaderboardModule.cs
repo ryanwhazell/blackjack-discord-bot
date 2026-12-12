@@ -11,6 +11,7 @@ namespace Blackjack.Bot.Modules;
 /// </summary>
 public sealed class LeaderboardModule(
     LeaderboardService leaderboard,
+    GuildSettingsService guildSettings,
     PlayerCheckIn checkIn,
     ChipCalendar calendar) : InteractionModuleBase<SocketInteractionContext>
 {
@@ -32,10 +33,11 @@ public sealed class LeaderboardModule(
 
         var allowanceNotice = await checkIn.CheckInAsync(Context.User.Id, Context.Guild.Id);
         var topPlayers = await leaderboard.GetTopPlayersAsync(Context.Guild.Id, TopCount);
+        var channelId = await guildSettings.GetLeaderboardChannelAsync(Context.Guild.Id);
 
         // Public, so the whole channel can see the standings.
         await RespondAsync(
             text: allowanceNotice,
-            embed: LeaderboardView.BuildEmbed(topPlayers, calendar.NextWeeklyReset()));
+            embed: LeaderboardView.BuildEmbed(topPlayers, calendar.NextWeeklyReset(), hasChannel: channelId is not null));
     }
 }

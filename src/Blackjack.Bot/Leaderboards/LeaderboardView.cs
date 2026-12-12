@@ -11,18 +11,30 @@ public static class LeaderboardView
 {
     private static readonly string[] Medals = ["🥇", "🥈", "🥉"];
 
-    public static Embed BuildEmbed(IReadOnlyList<LeaderboardEntry> topPlayers, DateTimeOffset nextReset)
+    /// <param name="hasChannel">
+    /// Whether the server has chosen a channel for the weekly results. If not, a hint tells admins how to.
+    /// </param>
+    public static Embed BuildEmbed(
+        IReadOnlyList<LeaderboardEntry> topPlayers,
+        DateTimeOffset nextReset,
+        bool hasChannel)
     {
         var standings = topPlayers.Count == 0
             ? "No one has played in this server yet. Start with `/blackjack`!"
             : string.Join("\n", topPlayers.Select(FormatLine));
 
-        return new EmbedBuilder()
+        var embed = new EmbedBuilder()
             .WithTitle("🏆 Weekly Leaderboard")
             .WithDescription(standings)
             .AddField("Resets", $"{DiscordTimestamp(nextReset, 'F')} ({DiscordTimestamp(nextReset, 'R')})")
-            .WithColor(Color.Gold)
-            .Build();
+            .WithColor(Color.Gold);
+
+        if (!hasChannel)
+        {
+            embed.WithFooter("Admins: run /blackjack-leaderboard-channel in a channel to post the weekly results there.");
+        }
+
+        return embed.Build();
     }
 
     private static string FormatLine(LeaderboardEntry entry, int index)

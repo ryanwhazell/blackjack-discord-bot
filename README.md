@@ -23,7 +23,15 @@ slash commands.
 You can only play one game at a time: finish or leave your current game before starting another.
 If you try `/blackjack` while a game is in progress, the bot shows you that game again.
 
-The first command you use each day also gives you your daily chips.
+The first of these commands you use each day also gives you your daily chips.
+
+### For server admins
+
+- `/blackjack-leaderboard-channel`: run it in the channel where the weekly results should be posted.
+  Set `off` to `True` to stop posting them. Needs the **Manage Server** permission.
+
+To keep the bot's commands to certain channels, use Discord's own settings:
+**Server Settings → Integrations**, then pick the bot.
 
 ## Tech Stack
 
@@ -36,7 +44,7 @@ The first command you use each day also gives you your daily chips.
 ## Project Structure
 
 - `src/Blackjack.Core`: game rules and domain logic (no Discord dependency)
-- `src/Blackjack.Data`: persistence layer (EF Core + SQLite): player balances and migrations
+- `src/Blackjack.Data`: persistence layer (EF Core + SQLite): player balances, server settings and migrations
 - `src/Blackjack.Bot`: Discord host, commands and buttons
 - `tests/Blackjack.Core.Tests`: unit tests for the game rules
 - `tests/Blackjack.Bot.Tests`: unit tests for the bot
@@ -109,7 +117,8 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] Payout rules and balance storage (SQLite)
 - [x] Real chips in the bot: daily allowance, bets from your balance, `/balance`
 - [x] `/leaderboard`: each server's top 5
-- [ ] Weekly reset: post the final top 5 to a chosen channel, then wipe balances
+- [x] `/blackjack-leaderboard-channel`: admins choose where weekly results are posted
+- [ ] Weekly reset: post the final top 5 to the chosen channel, then wipe balances
 - [x] Play Again button on finished rounds
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API
