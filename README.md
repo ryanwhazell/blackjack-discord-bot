@@ -86,6 +86,7 @@ dotnet run --project src/Blackjack.Bot
 ```
 
 The database file is created, and kept up to date with migrations, when the bot starts.
+Running locally uses the Development settings, which keep data in `blackjack-dev.db`.
 
 ### Chip settings
 
