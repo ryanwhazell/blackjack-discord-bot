@@ -42,6 +42,7 @@ builder.Services.AddSingleton<InteractionHandler>();
 builder.Services.AddSingleton<ActiveGameStore>();
 
 builder.Services.AddHostedService<BotWorker>();
+builder.Services.AddHostedService<WeeklyResetWorker>();
 
 var host = builder.Build();
 

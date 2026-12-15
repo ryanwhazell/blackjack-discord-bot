@@ -15,7 +15,7 @@ partial class BlackjackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211184613_AddGuildSettings";
+    public override string LastMigrationId => "20261212152653_AddWeeklyResets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -67,6 +67,16 @@ partial class BlackjackDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("GuildId");
 
                 b.ToTable("PlayerGuilds");
+            });
+
+        modelBuilder.Entity("Blackjack.Data.WeeklyReset", b =>
+            {
+                b.Property<DateOnly>("WeekStart")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("WeekStart");
+
+                b.ToTable("WeeklyResets");
             });
 
         modelBuilder.Entity("Blackjack.Data.PlayerGuild", b =>

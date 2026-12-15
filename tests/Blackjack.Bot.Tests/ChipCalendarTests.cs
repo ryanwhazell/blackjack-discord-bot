@@ -31,6 +31,17 @@ public sealed class ChipCalendarTests
     }
 
     [Theory]
+    [InlineData(7)] // Monday: the week started today
+    [InlineData(8)] // Tuesday
+    [InlineData(13)] // Sunday: still the same week
+    public void CurrentWeekStart_IsTheMostRecentMonday(int day)
+    {
+        var calendar = CalendarAt(new DateTimeOffset(2026, 12, day, 12, 0, 0, TimeSpan.Zero), "UTC");
+
+        Assert.Equal(new DateOnly(2026, 12, 7), calendar.CurrentWeekStart());
+    }
+
+    [Theory]
     // 2026-12-07 is a Monday, so the next reset is midnight at the start of Monday 2026-12-14.
     [InlineData(2026, 12, 8, 12)] // Tuesday midday
     [InlineData(2026, 12, 11, 9)] // Friday morning
