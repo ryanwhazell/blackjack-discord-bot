@@ -144,10 +144,10 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] `/blackjack-leaderboard-channel`: admins choose where weekly results are posted
 - [x] Weekly reset: post the final top 5 to the chosen channel, then wipe balances
 - [x] Play Again button on finished rounds
-- [ ] Shared multiplayer table, one per server, with turn timers
-- [ ] REST API
 - [x] Docker image for the bot, with the SQLite database on a persistent volume
-- [ ] Continuous delivery: tagged releases build the Docker image and deploy it to hosting
+- [ ] Continuous delivery: publishing a release deploys the new version automatically ([#26](https://github.com/ryanwhazell/blackjack-discord-bot/issues/26))
+- [ ] Keep players' bets safe when the bot restarts ([#24](https://github.com/ryanwhazell/blackjack-discord-bot/issues/24))
+- [ ] Shared multiplayer table, one per server, with turn timers ([#25](https://github.com/ryanwhazell/blackjack-discord-bot/issues/25))
 
 ## License
 
