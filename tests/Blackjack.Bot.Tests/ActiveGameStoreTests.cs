@@ -126,6 +126,19 @@ public class ActiveGameStoreTests
     }
 
     [Fact]
+    public void Clear_EndsEveryGame_SoNoneCanPayOut()
+    {
+        var alices = StartGame(Alice);
+        var bobs = StartGame(Bob);
+
+        _store.Clear();
+
+        // TryEnd returning false is what stops a finished round from being paid.
+        Assert.False(_store.TryEnd(alices));
+        Assert.False(_store.TryEnd(bobs));
+    }
+
+    [Fact]
     public void PlayersGamesAreIndependent()
     {
         var alices = StartGame(Alice);

@@ -9,6 +9,9 @@ namespace Blackjack.Bot.Leaderboards;
 /// </summary>
 public static class LeaderboardView
 {
+    /// <summary>How many players a leaderboard shows.</summary>
+    public const int TopCount = 5;
+
     private static readonly string[] Medals = ["🥇", "🥈", "🥉"];
 
     /// <param name="hasChannel">
@@ -21,7 +24,7 @@ public static class LeaderboardView
     {
         var standings = topPlayers.Count == 0
             ? "No one has played in this server yet. Start with `/blackjack`!"
-            : string.Join("\n", topPlayers.Select(FormatLine));
+            : FormatLines(topPlayers);
 
         var embed = new EmbedBuilder()
             .WithTitle("🏆 Weekly Leaderboard")
@@ -36,6 +39,20 @@ public static class LeaderboardView
 
         return embed.Build();
     }
+
+    /// <summary>The final standings, posted to a server's chosen channel after the weekly reset.</summary>
+    public static Embed BuildResultsEmbed(IReadOnlyList<LeaderboardEntry> topPlayers)
+    {
+        return new EmbedBuilder()
+            .WithTitle("🏆 Last Week's Final Results")
+            .WithDescription(FormatLines(topPlayers))
+            .AddField("A new week has started", "All balances are back to zero. Use `/blackjack` to get today's chips and play!")
+            .WithColor(Color.Gold)
+            .Build();
+    }
+
+    private static string FormatLines(IReadOnlyList<LeaderboardEntry> topPlayers) =>
+        string.Join("\n", topPlayers.Select(FormatLine));
 
     private static string FormatLine(LeaderboardEntry entry, int index)
     {

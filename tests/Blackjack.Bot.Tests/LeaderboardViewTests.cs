@@ -1,4 +1,5 @@
 using Blackjack.Bot.Leaderboards;
+using Blackjack.Data;
 
 namespace Blackjack.Bot.Tests;
 
@@ -20,5 +21,13 @@ public sealed class LeaderboardViewTests
         var embed = LeaderboardView.BuildEmbed([], NextReset, hasChannel: true);
 
         Assert.Null(embed.Footer);
+    }
+
+    [Fact]
+    public void BuildResultsEmbed_ListsPlayersInOrder()
+    {
+        var embed = LeaderboardView.BuildResultsEmbed([new LeaderboardEntry(2, 300), new LeaderboardEntry(1, 50)]);
+
+        Assert.Equal("🥇 <@2>: **300** chips\n🥈 <@1>: **50** chips", embed.Description);
     }
 }

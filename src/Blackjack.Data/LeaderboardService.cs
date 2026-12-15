@@ -25,9 +25,18 @@ public sealed class LeaderboardService(IDbContextFactory<BlackjackDbContext> con
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
+        return await TopPlayers(db, guildId, count).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// The query behind the leaderboard. Shared with <see cref="WeeklyResetService"/>, which runs it
+    /// inside its own transaction, so the final results always use the same ranking as /leaderboard.
+    /// </summary>
+    internal static IQueryable<LeaderboardEntry> TopPlayers(BlackjackDbContext db, ulong guildId, int count)
+    {
         // Joins PlayerGuilds to Players: "the players recorded for this server, with their balances".
         // EF Core turns this whole query into a single SQL statement, so only the top rows leave the database.
-        return await db.PlayerGuilds
+        return db.PlayerGuilds
             .Where(pg => pg.GuildId == guildId)
             .Join(db.Players, pg => pg.DiscordUserId, p => p.DiscordUserId, (pg, p) => p)
             .OrderByDescending(p => p.Balance)
@@ -37,7 +46,6 @@ public sealed class LeaderboardService(IDbContextFactory<BlackjackDbContext> con
             // fit in a long (they won't need the 64th bit for centuries), so sorting them as longs is safe.
             .ThenBy(p => (long)p.DiscordUserId)
             .Take(count)
-            .Select(p => new LeaderboardEntry(p.DiscordUserId, p.Balance))
-            .ToListAsync(cancellationToken);
+            .Select(p => new LeaderboardEntry(p.DiscordUserId, p.Balance));
     }
 }

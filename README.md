@@ -7,7 +7,7 @@ Players get daily chips automatically, play solo or at a shared table, and
 compete on a weekly leaderboard. Controls are button-driven, with minimal
 slash commands.
 
-> **Status:** In development. Solo games with real chips and a leaderboard are playable in Discord; the weekly reset is next.
+> **Status:** In development. Solo games with real chips and a weekly leaderboard are playable in Discord.
 
 ## Commands
 
@@ -24,6 +24,10 @@ You can only play one game at a time: finish or leave your current game before s
 If you try `/blackjack` while a game is in progress, the bot shows you that game again.
 
 The first of these commands you use each day also gives you your daily chips.
+
+Every week ends at midnight on Sunday. Each server's final top 5 is posted in its chosen channel,
+and everyone's balance goes back to zero. Games still in progress at that point are ended.
+If the bot is offline at the time, it does this when it next starts.
 
 ### For server admins
 
@@ -88,7 +92,7 @@ The database file is created, and kept up to date with migrations, when the bot 
 The `Chips` section of `src/Blackjack.Bot/appsettings.json` controls:
 
 - `DailyAllowance`: chips given once a day (default 100)
-- `TimeZone`: the IANA time zone that decides when a new day starts, such as `America/New_York`
+- `TimeZone`: the IANA time zone that decides when a new day or week starts, such as `America/New_York`
 
 ### Run the tests
 
@@ -118,7 +122,7 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] Real chips in the bot: daily allowance, bets from your balance, `/balance`
 - [x] `/leaderboard`: each server's top 5
 - [x] `/blackjack-leaderboard-channel`: admins choose where weekly results are posted
-- [ ] Weekly reset: post the final top 5 to the chosen channel, then wipe balances
+- [x] Weekly reset: post the final top 5 to the chosen channel, then wipe balances
 - [x] Play Again button on finished rounds
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API

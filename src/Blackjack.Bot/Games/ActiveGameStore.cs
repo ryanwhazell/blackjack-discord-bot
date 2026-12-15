@@ -62,4 +62,10 @@ public sealed class ActiveGameStore
         // Removes the entry only if it is still this exact game, never a newer one the player has started since.
         return _games.TryRemove(new KeyValuePair<ulong, ActiveGame>(game.PlayerId, game));
     }
+
+    /// <summary>
+    /// Ends every game without paying anything out, for the weekly reset. Pressing a button on one
+    /// afterwards tells the player the game has finished.
+    /// </summary>
+    public void Clear() => _games.Clear();
 }

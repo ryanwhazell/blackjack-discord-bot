@@ -14,6 +14,8 @@ public sealed class BlackjackDbContext(DbContextOptions<BlackjackDbContext> opti
 
     public DbSet<GuildSettings> GuildSettings => Set<GuildSettings>();
 
+    public DbSet<WeeklyReset> WeeklyResets => Set<WeeklyReset>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Player>(player =>
@@ -50,5 +52,8 @@ public sealed class BlackjackDbContext(DbContextOptions<BlackjackDbContext> opti
             // Discord assigns the ID, so the database must not generate one.
             guildSettings.Property(gs => gs.GuildId).ValueGeneratedNever();
         });
+
+        // One row per week, so the same week can't be reset twice.
+        modelBuilder.Entity<WeeklyReset>().HasKey(reset => reset.WeekStart);
     }
 }

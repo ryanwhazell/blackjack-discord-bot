@@ -26,25 +26,24 @@ public sealed class ChipCalendar(IOptions<ChipOptions> options, TimeProvider tim
         return DateOnly.FromDateTime(now.DateTime);
     }
 
-    /// <summary>
-    /// The next weekly reset: the coming midnight between Sunday and Monday, in the configured time zone.
-    /// </summary>
-    /// <remarks>
-    /// On a Monday the reset has just happened, at the start of the day, so the next one is a week away.
-    /// </remarks>
-    public DateTimeOffset NextWeeklyReset()
+    /// <summary>The Monday the current week started on. On a Monday, that's today.</summary>
+    public DateOnly CurrentWeekStart()
     {
         var today = Today();
 
-        // How many days until the next Monday: 1 on a Sunday, 6 on a Tuesday, and 0 on a Monday itself.
+        // How many days since Monday: 0 on a Monday, 1 on a Tuesday, 6 on a Sunday.
         // The "+ 7" keeps the result from going negative before the "% 7" wraps it into 0-6.
-        var daysUntil = ((int)FirstDayOfWeek - (int)today.DayOfWeek + 7) % 7;
-        if (daysUntil == 0)
-        {
-            daysUntil = 7;
-        }
+        var daysSince = ((int)today.DayOfWeek - (int)FirstDayOfWeek + 7) % 7;
 
-        var localMidnight = today.AddDays(daysUntil).ToDateTime(TimeOnly.MinValue);
+        return today.AddDays(-daysSince);
+    }
+
+    /// <summary>
+    /// The next weekly reset: the coming midnight between Sunday and Monday, in the configured time zone.
+    /// </summary>
+    public DateTimeOffset NextWeeklyReset()
+    {
+        var localMidnight = CurrentWeekStart().AddDays(7).ToDateTime(TimeOnly.MinValue);
 
         // The same clock time can be a different UTC moment depending on the date
         // (New York is UTC-5 in winter, UTC-4 in summer), so the offset is looked up for that date.
