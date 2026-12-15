@@ -6,6 +6,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+- Docker: a `Dockerfile` and `compose.yaml` to run the bot in a container, with the database on a persistent volume and settings from a `.env` file (see `.env.example`)
+- CI: the Docker image is built on every pull request
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

@@ -27,3 +27,14 @@ jobs:
 
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
+
+  docker-build:
+    # Checks that the Docker image still builds, so a broken Dockerfile is caught in the PR.
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --tag blackjack-bot .

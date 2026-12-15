@@ -43,7 +43,8 @@ To keep the bot's commands to certain channels, use Discord's own settings:
 - Discord.Net
 - SQLite with EF Core
 - xUnit
-- GitHub Actions for CI: every pull request and push to `main` is built and tested
+- GitHub Actions for CI: every pull request and push to `main` is built and tested, and the Docker image is built
+- Docker and Docker Compose
 
 ## Project Structure
 
@@ -87,6 +88,24 @@ dotnet run --project src/Blackjack.Bot
 
 The database file is created, and kept up to date with migrations, when the bot starts.
 
+### Run it with Docker
+
+This is how the real bot runs: in a container, with its database on a volume that survives updates.
+It needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker on Linux).
+
+1. Copy `.env.example` to `.env` and fill in the bot's token. Git ignores `.env`, so the token stays private.
+2. Build and start it:
+
+   ```
+   docker compose up -d --build
+   ```
+
+3. Check that it connected: `docker compose logs -f bot` (Ctrl+C stops following the logs, not the bot).
+
+To update to a new version, pull the code and run the same `up` command again. The database is kept in the
+`blackjack-data` volume, so balances carry over. `docker compose down` stops the bot and also keeps the volume;
+only `docker compose down -v` deletes it.
+
 ### Chip settings
 
 The `Chips` section of `src/Blackjack.Bot/appsettings.json` controls:
@@ -126,7 +145,7 @@ dotnet ef migrations add <Name> --project src/Blackjack.Data
 - [x] Play Again button on finished rounds
 - [ ] Shared multiplayer table, one per server, with turn timers
 - [ ] REST API
-- [ ] Docker image for the bot, with the SQLite database on a persistent volume
+- [x] Docker image for the bot, with the SQLite database on a persistent volume
 - [ ] Continuous delivery: tagged releases build the Docker image and deploy it to hosting
 
 ## License

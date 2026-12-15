@@ -1,0 +1,13 @@
+# Files Docker never copies into the image. Keeps builds fast, and keeps secrets and
+# local databases out of the image.
+**/bin/
+**/obj/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.env
+.git/
+.github/
+.vs/
+.vscode/
+tests/
