@@ -1,9 +1,12 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
-Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-14
 
 ### Added
 - Discord: weekly reset at midnight at the end of Sunday. The final top 5 is posted in each server's chosen channel, games in progress are ended, and all balances go back to zero. A reset missed while the bot was offline runs when it's back
@@ -42,3 +45,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - Placeholder `/hello` command, now replaced by `/blackjack` as the example of a slash command with buttons
+
+[Unreleased]: https://github.com/ryanwhazell/blackjack-discord-bot/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ryanwhazell/blackjack-discord-bot/releases/tag/v0.1.0

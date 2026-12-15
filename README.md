@@ -7,7 +7,7 @@ Players get daily chips automatically, play solo or at a shared table, and
 compete on a weekly leaderboard. Controls are button-driven, with minimal
 slash commands.
 
-> **Status:** In development. Solo games with real chips and a weekly leaderboard are playable in Discord.
+> **Status:** Early access (v0.1.0). Solo games with real chips and a weekly leaderboard are playable in Discord.
 
 ## Commands
 
